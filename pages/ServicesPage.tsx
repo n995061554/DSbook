@@ -22,7 +22,7 @@ import { Customer } from '../types';
 
 interface ServicesPageProps {
     category: 'Payment Recovery' | 'Trade Management';
-    onNavigate: (page: Page) => void;
+    onNavigate: (page: Page, state?: any) => void;
     customers: Customer[];
     loading: boolean;
 }
@@ -34,6 +34,8 @@ interface TradeManagementService {
     icon: React.ReactNode;
     tag?: 'HOT' | 'POPULAR' | 'NEW' | 'TRY';
     onClickPage?: Page;
+    // Passed to onNavigate as page state (e.g. which metric MetricDetailPage should show).
+    pageState?: string;
 }
 
 const recoveryWorkflowData = {
@@ -123,8 +125,10 @@ const tradeManagementData: readonly TradeManagementService[] = [
         title: 'My Sales',
         description: 'Track all your sales transactions, generate invoices, and monitor revenue streams with analytics.',
         icon: <DocumentTextIcon className="w-6 h-6" />,
+        onClickPage: Page.MetricDetail,
+        pageState: 'Total Sales',
     },
-    { 
+    {
         title: 'Creditors (My Sellers)',
         description: 'Manage supplier relationships, track payables, and optimize vendor payment schedules.',
         icon: <BuildingLibraryIcon className="w-6 h-6" />,
@@ -204,7 +208,7 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ category, onNavigate, custo
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {tradeManagementData.map(service => (
-                    <ServiceCard key={service.title} {...service} onClick={service.onClickPage ? () => onNavigate(service.onClickPage) : undefined} />
+                    <ServiceCard key={service.title} {...service} onClick={service.onClickPage ? () => onNavigate(service.onClickPage!, service.pageState) : undefined} />
                 ))}
             </div>
         </div>
